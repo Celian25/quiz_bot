@@ -19,9 +19,13 @@ func QuizHandler(qs storage.QuizStorage) bot.HandlerFunc {
 
 func AnswerHandler(q entity.Question, qs storage.QuizStorage) inline.OnSelect {
 	return func(ctx context.Context, b *bot.Bot, mes models.MaybeInaccessibleMessage, data []byte) {
+		question, ok := quizState[mes.Message.Chat.ID]
+		if !ok {
+			question = &q
+		}
 		_, err := b.SendMessage(ctx, &bot.SendMessageParams{
 			ChatID: mes.Message.Chat.ID,
-			Text:   q.Answer,
+			Text:   question.Answer,
 		})
 		if err != nil {
 			log.Println(err)

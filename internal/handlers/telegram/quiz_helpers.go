@@ -3,11 +3,14 @@ package telegram
 import (
 	"context"
 	"log"
+	"quiz_bot/internal/entity"
 	"quiz_bot/internal/storage"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/ui/keyboard/inline"
 )
+
+var quizState = map[int64]*entity.Question{}
 
 func sendRandomQuestion(
 	ctx context.Context,
@@ -24,6 +27,8 @@ func sendRandomQuestion(
 		})
 		return
 	}
+
+	quizState[chatID] = question
 
 	_, err = b.SendMessage(ctx, &bot.SendMessageParams{
 		ChatID: chatID,
